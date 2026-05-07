@@ -17,6 +17,7 @@
 
 - [x] Установить Prisma: `prisma`, `@prisma/client`.
 - [x] Инициализировать Prisma (`prisma init`) и подключить `DATABASE_URL`.
+- [x] Prisma Client (Prisma 7): настроить подключение к Postgres через `@prisma/adapter-pg` (DATABASE_URL берём из `.env`).
 - [x] Описать `prisma/schema.prisma`:
   - [x] `model Application`:
     - [x] `id String @id @default(uuid()) @db.Uuid`
@@ -69,49 +70,49 @@
 
 ## 3) Хранение и раздача файлов (`/uploads`)
 
-- [ ] Создать папку `uploads/` (в корне проекта) и убедиться, что она создаётся автоматически при старте, если отсутствует.
-- [ ] Подключить `ServeStaticModule` (или `app.useStaticAssets`) так, чтобы:
-  - [ ] файлы из `uploads/` раздавались по `GET /uploads/<filename>`
-  - [ ] пути в БД хранились как относительные (например `uploads/<filename>` или просто имя файла — выбрать один стандарт и следовать ему везде)
-- [ ] Подключить `multer` через `FileInterceptor` в контроллерах:
-  - [ ] Word для заявки (например поле формы `wordFile`)
-  - [ ] PDF для счёта (например поле формы `pdfFile`)
-- [ ] Ограничить типы/размеры:
-  - [ ] Word: `doc`, `docx`
-  - [ ] PDF: `pdf`
-  - [ ] Максимальный размер (например 20MB) — параметризовать
-- [ ] Реализовать удаление/замену файла:
-  - [ ] при обновлении заявки/счёта с новым файлом — удалить старый файл с диска (best-effort)
+- [x] Создать папку `uploads/` (в корне проекта) и убедиться, что она создаётся автоматически при старте, если отсутствует.
+- [x] Подключить `ServeStaticModule` (или `app.useStaticAssets`) так, чтобы:
+  - [x] файлы из `uploads/` раздавались по `GET /uploads/<filename>`
+  - [x] пути в БД хранились как относительные (например `uploads/<filename>` или просто имя файла — выбрать один стандарт и следовать ему везде)
+- [x] Подключить `multer` через `FileInterceptor` в контроллерах:
+  - [x] Word для заявки (например поле формы `wordFile`)
+  - [x] PDF для счёта (например поле формы `pdfFile`)
+- [x] Ограничить типы/размеры:
+  - [x] Word: `doc`, `docx`
+  - [x] PDF: `pdf`
+  - [x] Максимальный размер (например 20MB) — параметризовать
+- [x] Реализовать удаление/замену файла:
+  - [x] при обновлении заявки/счёта с новым файлом — удалить старый файл с диска (best-effort)
 
 ## 4) Контракты API (DTO + zod на фронте позже, но тут делаем DTO)
 
 Общий принцип: контроллеры тонкие, вся логика — в сервисах.
 
-- [ ] `ApplicationsController`:
-  - [ ] `GET /applications` — список заявок:
-    - [ ] сортировка по `createdAt desc`
-    - [ ] фильтры: `applicationNumber` (contains, case-insensitive), `status`
-    - [ ] пагинация (минимум `page/limit`, либо cursor) — рекомендовано
-  - [ ] `POST /applications` — создать заявку:
-    - [ ] статус всегда `DRAFT` (игнорировать переданный статус при создании)
-    - [ ] `createdAt` auto now
-  - [ ] `GET /applications/:id` — детали заявки + include invoices/materials (или отдельными ручками)
-  - [ ] `PATCH /applications/:id` — редактирование:
-    - [ ] `applicationNumber?`, `status?`, `comment?`, загрузка Word
-    - [ ] запретить ручной перевод в `PAID/FULLY_DELIVERED/PARTIALLY_DELIVERED`? (решение: либо разрешить только `DRAFT/SENT_TO_SUPPLY`, а остальное — авто; либо разрешить всё, но авто-логика может “перебить”. Зафиксировать поведение и реализовать consistently.)
-- [ ] `InvoicesController`:
-  - [ ] `POST /invoices` — создать счёт (status=NEW по умолчанию)
-  - [ ] `GET /applications/:id/invoices` — список счетов заявки (если нужно отдельно)
-  - [ ] `PATCH /invoices/:id/select-for-payment` — статус → `SELECTED_FOR_PAYMENT`
-  - [ ] `PATCH /invoices/:id/mark-paid` — статус → `PAID`, `paidAt=now`
-  - [ ] `PATCH /invoices/:id` — редактирование supplier/amount/pdf? (опционально)
-- [ ] `MaterialsController`:
-  - [ ] `POST /materials` — добавить материал (deliveredQuantity=0 по умолчанию)
-  - [ ] `GET /applications/:id/materials` — список материалов заявки (если нужно отдельно)
-  - [ ] `PATCH /materials/:id` — обновить `deliveredQuantity` (и только его, либо ещё `orderedQuantity`/`name` — решение)
-  - [ ] `GET /materials` — глобальный поиск материалов:
-    - [ ] фильтры: `name` contains, `applicationNumber` contains
-    - [ ] include `application.applicationNumber` (для отображения)
+- [x] `ApplicationsController`:
+  - [x] `GET /applications` — список заявок:
+    - [x] сортировка по `createdAt desc`
+    - [x] фильтры: `applicationNumber` (contains, case-insensitive), `status`
+    - [x] пагинация `page/limit`
+  - [x] `POST /applications` — создать заявку:
+    - [x] статус всегда `DRAFT` (игнорировать переданный статус при создании)
+    - [x] `createdAt` auto now
+  - [x] `GET /applications/:id` — детали заявки + include invoices/materials
+  - [x] `PATCH /applications/:id` — редактирование:
+    - [x] `applicationNumber?`, `status?`, `comment?`, загрузка Word
+    - [x] запретить ручной перевод в `PAID/FULLY_DELIVERED/PARTIALLY_DELIVERED` (разрешены только `DRAFT/SENT_TO_SUPPLY`)
+- [x] `InvoicesController`:
+  - [x] `POST /invoices` — создать счёт (status=NEW по умолчанию)
+  - [x] `GET /applications/:id/invoices` — список счетов заявки
+  - [x] `PATCH /invoices/:id/select-for-payment` — статус → `SELECTED_FOR_PAYMENT`
+  - [x] `PATCH /invoices/:id/mark-paid` — статус → `PAID`, `paidAt=now`
+  - [x] `PATCH /invoices/:id` — редактирование supplier/amount
+- [x] `MaterialsController`:
+  - [x] `POST /materials` — добавить материал (deliveredQuantity=0 по умолчанию, если не передан)
+  - [x] `GET /applications/:id/materials` — список материалов заявки
+  - [x] `PATCH /materials/:id` — обновить `deliveredQuantity`
+  - [x] `GET /materials` — глобальный поиск материалов:
+    - [x] фильтры: `name` contains, `applicationNumber` contains
+    - [x] include `application.applicationNumber` (для отображения)
 
 ## 5) Бизнес-логика автопереходов (строго в API)
 
@@ -119,83 +120,110 @@
 
 ### 5.1. Правило по счетам → статус заявки
 
-- [ ] При смене статуса счета на `PAID`:
-  - [ ] если заявка **не** в `FULLY_DELIVERED`, то заявка становится `PAID`
-  - [ ] если заявка уже `FULLY_DELIVERED` — не трогать
-- [ ] Реализовать в `InvoicesService` после успешного апдейта инвойса:
-  - [ ] транзакция Prisma: обновить invoice → затем обновить application (если нужно)
+- [x] При смене статуса счета на `PAID`:
+  - [x] если заявка **не** в `FULLY_DELIVERED`, то заявка становится `PAID`
+  - [x] если заявка уже `FULLY_DELIVERED` — не трогать
+- [x] Реализовать в `InvoicesService` после успешного апдейта инвойса:
+  - [x] транзакция Prisma: обновить invoice → затем обновить application (если нужно)
 
 ### 5.2. Правило по материалам → статус материала и заявки
 
-- [ ] Статус `Material.deliveryStatus` вычисляется автоматически из `orderedQuantity` и `deliveredQuantity`:
-  - [ ] `deliveredQuantity >= orderedQuantity` → `DELIVERED`
-  - [ ] `deliveredQuantity > 0` → `PARTIALLY`
-  - [ ] иначе `NOT_DELIVERED`
-- [ ] `Material.deliveredAt`:
-  - [ ] если стало `DELIVERED` → `deliveredAt=now` (или если не было)
-  - [ ] если откатили назад (например deliveredQuantity уменьшили) → либо очищать `deliveredAt`, либо оставлять как “последний раз доставлено”. Выбрать и зафиксировать.
-- [ ] После любого изменения материала (создание или PATCH deliveredQuantity):
-  - [ ] если у заявки **нет материалов** → статус заявки не менять
-  - [ ] если **все** материалы `DELIVERED` → заявка `FULLY_DELIVERED`
-  - [ ] иначе (есть хотя бы один `PARTIALLY` или `NOT_DELIVERED`) → заявка `PARTIALLY_DELIVERED`
-- [ ] Реализовать в `MaterialsService`:
-  - [ ] транзакция: update/create material (с вычислением) → read aggregate по материалам заявки → update application.status
+- [x] Статус `Material.deliveryStatus` вычисляется автоматически из `orderedQuantity` и `deliveredQuantity`:
+  - [x] `deliveredQuantity >= orderedQuantity` → `DELIVERED`
+  - [x] `deliveredQuantity > 0` → `PARTIALLY`
+  - [x] иначе `NOT_DELIVERED`
+- [x] `Material.deliveredAt`:
+  - [x] если стало `DELIVERED` → `deliveredAt=now` (или если не было)
+  - [x] если откатили назад (например deliveredQuantity уменьшили) → очищать `deliveredAt`
+- [x] После любого изменения материала (создание или PATCH deliveredQuantity):
+  - [x] если у заявки **нет материалов** → статус заявки не менять
+  - [x] если **все** материалы `DELIVERED` → заявка `FULLY_DELIVERED`
+  - [x] иначе (есть хотя бы один `PARTIALLY` или `NOT_DELIVERED`) → заявка `PARTIALLY_DELIVERED`
+- [x] Реализовать в `MaterialsService`:
+  - [x] транзакция: update/create material (с вычислением) → read aggregate по материалам заявки → update application.status
 
 ### 5.3. Где держать “авто-логику”
 
-- [ ] Выбрать подход:
-  - [ ] Вариант A (рекомендуется): **сервисный слой** (explicit в `InvoicesService`/`MaterialsService`, в транзакциях).
+- [x] Выбрать подход:
+  - [x] Вариант A (рекомендуется): **сервисный слой** (explicit в `InvoicesService`/`MaterialsService`, в транзакциях).
   - [ ] Вариант B: Prisma middleware/extension для перехвата `material.update/create` и `invoice.update` (аккуратно, чтобы не словить рекурсию).
-- [ ] Зафиксировать один подход и применить во всех местах (включая batch-операции, если появятся).
+- [x] Зафиксировать один подход и применить во всех местах (включая batch-операции, если появятся).
 
 ## 6) Валидация входных данных (DTO)
 
-- [ ] Подключить `class-validator`/`class-transformer` (если не стоят).
+- [x] Подключить `class-validator`/`class-transformer` (если не стоят).
 - [ ] DTO для каждого endpoint’а:
-  - [ ] CreateApplicationDto (applicationNumber?, comment?)
-  - [ ] UpdateApplicationDto (applicationNumber?, status?, comment?)
-  - [ ] CreateInvoiceDto (applicationId, supplier, amount)
-  - [ ] SelectInvoiceForPaymentDto (если нужны поля — вероятно нет)
-  - [ ] MarkInvoicePaidDto (если нужны поля — вероятно нет)
-  - [ ] CreateMaterialDto (applicationId, name, orderedQuantity, deliveredQuantity?)
-  - [ ] UpdateMaterialDto (deliveredQuantity, возможно orderedQuantity/name — решение)
+  - [x] CreateApplicationDto (applicationNumber?, comment?)
+  - [x] UpdateApplicationDto (applicationNumber?, status?, comment?)
+  - [x] CreateInvoiceDto (applicationId, supplier, amount)
+  - [x] SelectInvoiceForPaymentDto (если нужны поля — вероятно нет)
+  - [x] MarkInvoicePaidDto (если нужны поля — вероятно нет)
+  - [x] CreateMaterialDto (applicationId, name, orderedQuantity, deliveredQuantity?)
+  - [x] UpdateMaterialDto (deliveredQuantity, возможно orderedQuantity/name — решение)
 - [ ] Валидация:
-  - [ ] UUID форматы
-  - [ ] `orderedQuantity >= 1`
-  - [ ] `deliveredQuantity >= 0`
-  - [ ] `amount > 0` (Decimal)
+  - [x] UUID форматы
+  - [x] `orderedQuantity >= 1`
+  - [x] `deliveredQuantity >= 0`
+  - [x] `amount > 0` (Decimal)
 
 ## 7) Форматы данных и удобство для фронта (contract-friendly)
 
-- [ ] Денежные суммы:
-  - [ ] В API отдавать `amount` как строку (Prisma Decimal → string), фронт форматирует в `RUB`.
-- [ ] В выдаче заявок:
-  - [ ] включить агрегаты: `invoicesCount`, `materialsCount` (по необходимости)
-  - [ ] опционально: флаги `hasWordFile`, `hasPaidInvoice`
-- [ ] В выдаче по заявке:
-  - [ ] include invoices/materials, отсортировать (например по createdAt/id)
+- [x] Денежные суммы:
+  - [x] В API отдавать `amount` как строку (Prisma Decimal → string), фронт форматирует в `RUB`.
+- [x] В выдаче заявок:
+  - [x] включить агрегаты: `invoicesCount`, `materialsCount` (по необходимости)
+  - [x] опционально: флаги `hasWordFile`, `hasPaidInvoice`
+- [x] В выдаче по заявке:
+  - [x] include invoices/materials, отсортировать (например по createdAt/id)
 
 ## 8) Набор эндпоинтов для скачивания файлов
 
-- [ ] Договориться об URL:
-  - [ ] либо прямые ссылки `GET /uploads/<file>` (статик)
+- [x] Договориться об URL:
+  - [x] либо прямые ссылки `GET /uploads/<file>` (статик)
   - [ ] либо проксировать через API `GET /files/:type/:id` (не обязательно сейчас)
-- [ ] Выбрать один вариант (скорее прямой статик) и использовать в полях `wordFile/pdfFile`.
+- [x] Выбрать один вариант (скорее прямой статик) и использовать в полях `wordFile/pdfFile`.
 
 ## 9) Документация API (минимальная)
 
-- [ ] Подключить Swagger (`@nestjs/swagger`) и описать основные DTO/эндпоинты.
-- [ ] В `README` (или отдельном `API.md`) зафиксировать:
-  - [ ] переменные окружения
-  - [ ] как запустить миграции
-  - [ ] где лежат uploads и как доступны файлы
+- [x] Подключить Swagger (`@nestjs/swagger`) и описать основные DTO/эндпоинты.
+- [x] В `README` (или отдельном `API.md`) зафиксировать:
+  - [x] переменные окружения
+  - [x] как запустить миграции
+  - [x] где лежат uploads и как доступны файлы
 
 ## 10) “Готово” критерии для backend (Definition of Done)
 
-- [ ] `POST /applications` создаёт заявку со статусом `DRAFT`.
-- [ ] Список заявок отдаётся с сортировкой `createdAt desc`, фильтры работают.
-- [ ] `POST /invoices` создаёт NEW, загрузка PDF сохраняет файл в `uploads/`.
-- [ ] `mark-paid` для счета выставляет `paidAt` и переводит заявку в `PAID`, если она не `FULLY_DELIVERED`.
-- [ ] `POST/PATCH /materials` пересчитывает `deliveryStatus` материала и статус заявки по правилам.
-- [ ] Файлы Word/PDF доступны по URL из ответа API (через статическую раздачу `/uploads`).
+- [x] `POST /applications` создаёт заявку со статусом `DRAFT` (статус нельзя задать при создании).
+- [x] `GET /applications`:
+  - [x] сортировка `createdAt desc`
+  - [x] фильтры `applicationNumber` (contains, case-insensitive) и `status`
+  - [x] пагинация `page/limit`, ответ в формате `{ items, meta }`
+- [x] `GET /applications/:id` возвращает заявку с `invoices[]` и `materials[]`.
+- [x] `PATCH /applications/:id` обновляет `applicationNumber/status/comment` (валидируется глобальным `ValidationPipe`).
+
+- [x] `POST /invoices` создаёт счёт со статусом `NEW`:
+  - [x] `amount` валидируется как положительное число и в ответах отдаётся строкой
+- [x] `PATCH /invoices/:id/select-for-payment` переводит счёт в `SELECTED_FOR_PAYMENT`.
+- [x] `PATCH /invoices/:id/mark-paid`:
+  - [x] выставляет `paidAt=now`, `status=PAID`
+  - [x] переводит заявку в `PAID`, если заявка не `FULLY_DELIVERED` (транзакционно)
+- [x] `PATCH /invoices/:id` редактирует `supplier/amount`.
+
+- [x] `POST /materials`:
+  - [x] создаёт материал (по умолчанию `deliveredQuantity=0`)
+  - [x] автоматически рассчитывает `deliveryStatus` и `deliveredAt`
+  - [x] пересчитывает статус заявки по материалам (транзакционно)
+- [x] `PATCH /materials/:id`:
+  - [x] обновляет `deliveredQuantity`
+  - [x] пересчитывает `deliveryStatus`, `deliveredAt` и статус заявки по правилам
+- [x] `GET /materials` поддерживает фильтры `name` и `applicationNumber`, возвращает `{ items, meta }`.
+
+- [x] Загрузка файлов:
+  - [x] `PATCH /applications/:id/word-file` принимает `multipart/form-data` поле `wordFile` (doc/docx), сохраняет файл в `uploads/`, удаляет старый best-effort
+  - [x] `PATCH /invoices/:id/pdf-file` принимает `multipart/form-data` поле `pdfFile` (pdf), сохраняет файл в `uploads/`, удаляет старый best-effort
+- [x] Раздача файлов:
+  - [x] файлы доступны по `GET /uploads/<filename>`
+  - [x] в ответах API `wordFile/pdfFile` отдаются как публичные URL вида `/uploads/<filename>` (или `null`)
+
+- [x] Swagger доступен по `GET /api`.
 
